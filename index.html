@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Весела лічилка в межах 10 🍎</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #a1eafb, #fbd1f5, #fff0b3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    border-radius: 30px;
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+    border: 5px solid #fff;
+}
+
+h1 {
+    color: #ff659c;
+    font-size: clamp(25px, 5vw, 36px);
+    margin: 5px 0;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.score {
+    display: inline-block;
+    background: #fff0a8;
+    color: #a66b00;
+    border-radius: 25px;
+    padding: 12px 25px;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.question-box {
+    background: #e9f9ff;
+    border-radius: 25px;
+    padding: 25px 10px;
+    margin-bottom: 20px;
+}
+
+.question-title {
+    font-size: 21px;
+    color: #3985a5;
+    margin-bottom: 15px;
+}
+
+.fruits {
+    font-size: clamp(35px, 8vw, 55px);
+    line-height: 1.5;
+    min-height: 65px;
+    overflow-wrap: anywhere;
+}
+
+.equation {
+    font-size: clamp(32px, 7vw, 45px);
+    font-weight: bold;
+    color: #555;
+    margin-top: 15px;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.answer {
+    border: none;
+    border-radius: 20px;
+    padding: 20px 5px;
+    font-size: 32px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.12);
+}
+
+.answer:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.08);
+}
+
+.answer:active {
+    transform: translateY(2px);
+}
+
+.answer:nth-child(1) {
+    background: #ff7899;
+}
+
+.answer:nth-child(2) {
+    background: #62c9a5;
+}
+
+.answer:nth-child(3) {
+    background: #8b9cff;
+}
+
+.answer:disabled {
+    cursor: default;
+    opacity: 0.75;
+}
+
+.feedback {
+    min-height: 65px;
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff8b36;
+}
+
+.next-btn, .restart-btn {
+    border: none;
+    border-radius: 25px;
+    padding: 15px 30px;
+    background: #ffb84d;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 5px 0 #dc9230;
+}
+
+.next-btn:hover, .restart-btn:hover {
+    background: #ffa726;
+}
+
+.hidden {
+    display: none;
+}
+
+.progress {
+    height: 13px;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #65d6a7, #b4e85a);
+    transition: width 0.4s;
+}
+
+.stars {
+    font-size: 45px;
+    animation: bounce 0.6s infinite alternate;
+}
+
+@keyframes bounce {
+    from { transform: scale(1); }
+    to { transform: scale(1.2); }
+}
+
+@keyframes celebrate {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.celebrate {
+    animation: celebrate 0.5s ease;
+}
+
+@media (max-width: 400px) {
+    .game {
+        padding: 20px 12px;
+    }
+
+    .answer {
+        font-size: 26px;
+        padding: 17px 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>🍎 Весела лічилка 🍓</h1>
+    <div class="subtitle">
+        Вчимося рахувати весело! Числа від 1 до 10
+    </div>
+
+    <div class="score">
+        ⭐ Бали: <span id="score">0</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="question-box">
+        <div class="question-title">
+            Порахуй предмети та знайди відповідь!
+        </div>
+
+        <div class="fruits" id="fruits"></div>
+
+        <div class="equation" id="equation">
+            3 + 2 = ?
+        </div>
+    </div>
+
+    <div class="answers" id="answers">
+        <button class="answer" onclick="checkAnswer(this)">4</button>
+        <button class="answer" onclick="checkAnswer(this)">5</button>
+        <button class="answer" onclick="checkAnswer(this)">6</button>
+    </div>
+
+    <div class="feedback" id="feedback">
+        💡 Обери правильну відповідь!
+    </div>
+
+    <button class="next-btn hidden" id="nextBtn"
+            onclick="newQuestion()">
+        Наступне завдання ➜
+    </button>
+
+    <div id="finish" class="hidden">
+        <div class="stars">🏆 🌟 🎉</div>
+        <h2 style="color:#ff659c">Ти справжній математик!</h2>
+        <p style="font-size:22px">
+            Твій результат: <b id="finalScore">0</b> балів!
+        </p>
+        <button class="restart-btn" onclick="restartGame()">
+            Грати ще раз 🔄
+        </button>
+    </div>
+
+</div>
+
+<script>
+let score = 0;
+let questionNumber = 0;
+const totalQuestions = 10;
+let correctAnswer = 0;
+let answered = false;
+
+const fruitsList = [
+    "🍎", "🍓", "🍊", "🍌",
+    "🍇", "🍐", "🍒", "🍋"
+];
+
+// Звукові ефекти через Web Audio API
+function playSound(type) {
+    try {
+        const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContext) return;
+
+        const audio = new AudioContext();
+
+        if (audio.state === "suspended") {
+            audio.resume();
+        }
+
+        const notes = type === "success"
+            ? [523.25, 659.25, 783.99, 1046.5]
+            : [300, 240];
+
+        notes.forEach((frequency, index) => {
+            const oscillator = audio.createOscillator();
+            const gain = audio.createGain();
+
+            oscillator.connect(gain);
+            gain.connect(audio.destination);
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+
+            const start = audio.currentTime + index * 0.13;
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(
+                0.2, start + 0.02
+            );
+            gain.gain.exponentialRampToValueAtTime(
+                0.001, start + 0.22
+            );
+
+            oscillator.start(start);
+            oscillator.stop(start + 0.23);
+        });
+
+        setTimeout(() => audio.close(), 1200);
+    } catch (error) {
+        console.log("Звук недоступний", error);
+    }
+}
+
+// Створення нового завдання
+function newQuestion() {
+    if (questionNumber >= totalQuestions) {
+        finishGame();
+        return;
+    }
+
+    answered = false;
+
+    document.getElementById("finish").classList.add("hidden");
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    const first = Math.floor(Math.random() * 6) + 1;
+    const second = Math.floor(Math.random() * (10 - first)) + 1;
+
+    correctAnswer = first + second;
+
+    const fruit = fruitsList[
+        Math.floor(Math.random() * fruitsList.length)
+    ];
+
+    // Візуалізація фруктів
+    const group1 = Array(first).fill(fruit).join(" ");
+    const group2 = Array(second).fill(fruit).join(" ");
+
+    document.getElementById("fruits").innerHTML =
+        group1 + " ➕ " + group2;
+
+    document.getElementById("equation").textContent =
+        first + " + " + second + " = ?";
+
+    document.getElementById("feedback").textContent =
+        "💡 Обери правильну відповідь!";
+
+    document.getElementById("feedback").style.color = "#ff8b36";
+
+    // Генеруємо варіанти відповідей
+    let options = [correctAnswer];
+
+    while (options.length < 3) {
+        let wrong = Math.floor(Math.random() * 10) + 1;
+
+        if (!options.includes(wrong)) {
+            options.push(wrong);
+        }
+    }
+
+    // Перемішуємо відповіді
+    options.sort(() => Math.random() - 0.5);
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    options.forEach(number => {
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.textContent = number;
+        button.onclick = function() {
+            checkAnswer(this);
+        };
+
+        answers.appendChild(button);
+    });
+
+    document.getElementById("progress").style.width =
+        (questionNumber / totalQuestions * 100) + "%";
+}
+
+// Перевірка відповіді
+function checkAnswer(button) {
+    if (answered) return;
+
+    const selected = Number(button.textContent);
+    const feedback = document.getElementById("feedback");
+
+    if (selected === correctAnswer) {
+
+        answered = true;
+        score++;
+        questionNumber++;
+
+        document.getElementById("score").textContent = score;
+
+        feedback.innerHTML =
+            '<span class="celebrate">Молодець! 🌟🎉</span>';
+
+        feedback.style.color = "#22b879";
+
+        button.style.background = "#32c985";
+
+        playSound("success");
+
+        document.querySelectorAll(".answer").forEach(btn => {
+            btn.disabled = true;
+        });
+
+        document.getElementById("progress").style.width =
+            (questionNumber / totalQuestions * 100) + "%";
+
+        if (questionNumber >= totalQuestions) {
+            document.getElementById("nextBtn").textContent =
+                "Побачити результат 🏆";
+        } else {
+            document.getElementById("nextBtn").textContent =
+                "Наступне завдання ➜";
+        }
+
+        document.getElementById("nextBtn").classList.remove("hidden");
+
+    } else {
+
+        feedback.textContent =
+            "😊 Спробуй ще раз! У тебе все вийде!";
+
+        feedback.style.color = "#ff7899";
+
+        button.style.background = "#ff526b";
+
+        playSound("error");
+
+        button.disabled = true;
+    }
+}
+
+// Завершення гри
+function finishGame() {
+    document.getElementById("answers").classList.add("hidden");
+    document.getElementById("question-box");
+    document.getElementById("fruits").parentElement.classList.add("hidden");
+
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    document.getElementById("finalScore").textContent =
+        score + " / " + totalQuestions;
+
+    document.getElementById("finish").classList.remove("hidden");
+
+    document.getElementById("progress").style.width = "100%";
+}
+
+// Почати гру спочатку
+function restartGame() {
+    score = 0;
+    questionNumber = 0;
+
+    document.getElementById("score").textContent = "0";
+
+    document.getElementById("answers").classList.remove("hidden");
+    document.getElementById("fruits").parentElement.classList.remove("hidden");
+
+    newQuestion();
+}
+
+// Запуск гри
+newQuestion();
+
+</script>
+
+</body>
+</html>
